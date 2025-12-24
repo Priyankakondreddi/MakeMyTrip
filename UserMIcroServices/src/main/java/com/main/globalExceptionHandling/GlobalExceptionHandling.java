@@ -21,5 +21,12 @@ public class GlobalExceptionHandling {
 		list.add("Error Message: "+ex.getLocalizedMessage());
 		return ResponseEntity.ok(new ErrorResponseDto(HttpURLConnection.HTTP_BAD_REQUEST,Constants.FAILURE,"Not Valid ",list));
 	}
-
+	
+	@ExceptionHandler(UserNotFoundException.class)
+	public ResponseEntity<ErrorResponseDto> userNotFoundException(UserNotFoundException ex){
+		List<String> list=new ArrayList<>();
+		list.add("Error : Wrong userName");
+		list.add("Error Message: "+ex.getLocalizedMessage());
+		return ResponseEntity.ok(new ErrorResponseDto(HttpURLConnection.HTTP_BAD_REQUEST,Constants.FAILURE,"Not Valid userName ",list));
+	}
 }

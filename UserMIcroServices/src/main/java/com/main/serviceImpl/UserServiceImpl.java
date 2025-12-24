@@ -7,6 +7,10 @@ import com.main.model.Users;
 import com.main.repository.UserRepository;
 import com.main.service.UserService;
 
+import jakarta.transaction.Transactional;
+import lombok.extern.log4j.Log4j2;
+
+@Log4j2
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -30,13 +34,16 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
+    @Transactional
 	public void deleteUser(String userName) {
 		userRepo.deleteByUserName(userName);
 	}
 
 	@Override
 	public Users getUser(String userName) {
+		log.info("Getting user details");
 		Users user=userRepo.findByUserName(userName);
+		log.info("Selected user details");
 		return user;
 	}
 
