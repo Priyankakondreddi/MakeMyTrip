@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.main.globalExceptionHandling.InvalidUserDetailsException;
@@ -36,7 +37,7 @@ public class UserController {
 			if (user.getUserName() != null && user.getPassword() != null && !user.getUserName().isEmpty()
 					&& !user.getPassword().isEmpty()) {
 				Users registerUser = userService.registerUser(user);
-				
+
 				log.debug("User values are not null");
 				return ResponseEntity.ok(new ResponseDto(HttpURLConnection.HTTP_CREATED, Constants.SUCCESS,
 						"User Registered Successfully", registerUser));
@@ -45,7 +46,7 @@ public class UserController {
 				throw new InvalidUserDetailsException("UserName and Password should not be empty");
 			}
 		}
-		
+
 		log.info("User Register method ended");
 		return ResponseEntity
 				.ok(new ResponseDto(HttpURLConnection.HTTP_BAD_REQUEST, Constants.FAILED, "User Registration failed"));
@@ -102,4 +103,27 @@ public class UserController {
 				.ok(new ResponseDto(HttpURLConnection.HTTP_BAD_REQUEST, Constants.FAILED, "User Update failed"));
 	}
 
+	@GetMapping("/login/{userName}/{password}")
+	public ResponseEntity<ResponseDto> login(@PathVariable String userName, @PathVariable String password) {
+		try {
+			if (userName == null && userName.isEmpty() && password == null && password.isEmpty()) {
+				throw new InvalidUserDetailsException("Invalid User details");
+			} else {
+				Users user = userService.getUser(userName);
+				if (user == null) {
+					throw new UserNotFoundException("Cannot find the user with " + userName);
+				} else {
+					if (user.getPassword().equals(password)) {
+						return ResponseEntity.ok(new ResponseDto(HttpURLConnection.HTTP_CREATED, Constants.SUCCESS,
+								"Login Successfully", user));
+					}
+				}
+			}
+			return ResponseEntity
+					.ok(new ResponseDto(HttpURLConnection.HTTP_BAD_REQUEST, Constants.FAILED, "Login Failed"));
+		} catch (NullPointerException e) {
+			return ResponseEntity.ok(new ResponseDto(HttpURLConnection.HTTP_CREATED, Constants.FAILED,
+					"User credentials should not be empty "));
+		}
+	}
 }
